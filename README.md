@@ -75,7 +75,7 @@ Le jeu a été essayé par des scripts automatiques dans Chrome sur un seul PC W
 
 ## Crédits
 
-Un jeu de MalikChopa.
+Un jeu de Malik Moussaoui (MalikChopa).
 
 - 3D : [three.js](https://threejs.org/) (MIT), copié dans `vendor/` (aucun CDN).
 - Modèles 3D du décor : [Kenney](https://www.kenney.nl/) (CC0), allégés et recolorés ; l'eau, l'herbe, la lumière, les personnages et les poissons sont faits par le code.
@@ -89,3 +89,7 @@ Le jeu a été conçu et programmé avec l'aide de Claude (Anthropic), un assist
 - **Code** : [MIT](LICENSE).
 - **Dessins et sons** créés pour le jeu : [CC BY 4.0](LICENSE-ART), © MalikChopa. Si tu les réutilises, cite : « Lullaby Lake — © MalikChopa, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ».
 - **Éléments tiers** (three.js, police, modèles 3D, musiques) : voir [THIRD-PARTY](THIRD-PARTY) et [les crédits des modèles](refonte/assets/models/CREDITS.txt).
+
+---
+
+Créé par **Malik Moussaoui** (Chopa), développeur à Toulouse · [tous mes projets](https://malikchopa.github.io/) · [GitHub](https://github.com/MalikChopa)
