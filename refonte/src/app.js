@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import { WATER_Y } from './data/params.js';
-import { ZONES, BUILDINGS, VILLAGERS, LAKE } from './data/map.js';
+import { ZONES, BUILDINGS, VILLAGERS, LAKE, GATE } from './data/map.js';
 import { spotAt, castLanding, reelPoint } from './logic/spots.js';
 import { lightAt } from './logic/daylight.js';
 import { feetHeight, landDist } from './logic/terrain.js';
@@ -213,6 +213,7 @@ export async function start({ ctx, shell }) {
     return { id: b.id, key: b.type === 'shop' ? 'r.shop' : b.type === 'workshop' ? 'r.workshop' : 'int.tag.' + b.id, x: p.x, z: p.z, y: b.type === 'shop' || b.type === 'workshop' ? 3.2 : 2.7 };
   });
   doors.push({ id: 'board', key: 'r.board', x: POINTS.board.x, z: POINTS.board.z, y: 2.6 });
+  doors.push({ id: 'gate', key: 'r.gate', x: GATE.sign.x, z: GATE.sign.z, y: 2.6 });
   const shopDoor = doors.find((d) => d.id === SHOP.doorBuilding);
   const workDoor = doors.find((d) => d.id === 'workshop');
   // the places where the action key does something: the seven doors (each leads into its room), the notice board
@@ -236,6 +237,8 @@ export async function start({ ctx, shell }) {
     doorMark(BUILDINGS.find((b) => b.id === SHOP.doorBuilding)),
     doorMark(BUILDINGS.find((b) => b.type === 'workshop')),
     { id: 'board', x: POINTS.board.x, z: POINTS.board.z, r: POINTS.board.useDistance, hint: 'r.boardDoor', touch: 'r.boardDoorTouch', btn: 'r.boardBtn', active: () => true, open: () => shell.openQuests('board') },
+    // the signpost at the gate of the valley road: the road goes on, the walk stops here
+    { id: 'gate', x: GATE.sign.x, z: GATE.sign.z, r: GATE.sign.useDistance, hint: 'r.gateDoor', touch: 'r.gateDoorTouch', btn: 'r.gateBtn', active: () => true, open: () => hud.showToast(ctx.tx['r.gateText'], 10) },
     doorMark(BUILDINGS.find((b) => b.type === 'cabin')),
     ...BUILDINGS.filter((b) => b.type === 'house').map(doorMark),
   ];

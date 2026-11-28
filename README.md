@@ -19,7 +19,7 @@ Tu hérites de la cabane de ta grand-mère, au bord d'un lac. Elle y chantait ch
 ## C'est quoi ?
 
 - **Pêche zen, sans défaite.** On progresse (matériel, coins du lac, histoire) ; on ne perd jamais rien. Pas de score, pas de chrono qui presse.
-- **Marcher dans le monde** : la cabane et son ponton, le village (la Boutique, l'Atelier, quatre maisons), la roselière, la forêt de pins, puis la barque vers les eaux profondes et un îlot.
+- **Marcher dans le monde** : la cabane et son ponton, le chemin de rive, le village au bord de l'eau (le quai et l'Atelier, la place et la Boutique, la maison du capitaine près de la plage, trois maisons le long de la grand-rue), la roselière, la forêt de pins et sa clairière, puis la barque vers les eaux profondes et un îlot.
 - **Entrer dans les maisons** : chaque bâtiment a sa petite pièce, avec ses habitants.
 - **24 poissons** à collectionner, et **8 poissons-rêves** liés à l'histoire. Chacun a ses heures, sa météo, son coin ; le carnet donne des indices.
 - **Un peu de défi, jamais de punition** : vendre ses poissons en double (facultatif), acheter un meilleur matériel à la Boutique, des commandes sans date limite, une courte lutte quand le poisson mord (si on la rate, le poisson repart, rien n'est perdu ; une option « lutte automatique » existe). Le matériel s'use un peu et se répare à l'Atelier ; il ne casse jamais pour de bon.
@@ -55,13 +55,13 @@ Les touches de marche et de vue sont prises à leur place sur le clavier, quelle
 
 ## Jouer en local
 
-Le dépôt contient le jeu tel quel, sans étape de construction. Lance n'importe quel serveur de fichiers statiques à la racine du dépôt, par exemple :
+Le dépôt contient le jeu tel quel, sans étape de construction. Lance un serveur de fichiers statiques à la racine du dépôt ; celui du dépôt n'a besoin que de Node :
 
 ```
-python -m http.server 8000
+node tools/serve.mjs
 ```
 
-puis ouvre `http://localhost:8000/refonte/`. Il faut un navigateur qui sait afficher la 3D (WebGL 2) ; sinon, le jeu le dit.
+puis ouvre `http://localhost:8137/refonte/`. (`python -m http.server` marche aussi, mais il coupe parfois des connexions quand le jeu charge ses nombreux fichiers d'un coup.) Il faut un navigateur qui sait afficher la 3D (WebGL 2) ; sinon, le jeu le dit.
 
 ## Ce qui n'est pas vérifié
 

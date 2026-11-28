@@ -5,14 +5,14 @@ export const PHASES = Object.freeze(['aube', 'jour', 'crepuscule', 'nuit']);
 export const WEATHERS = Object.freeze(['soleil', 'nuages', 'pluie', 'brume']);
 
 const BASE = {
-  aube: { sky: '#f6c9a8', sun: '#ffc79a', sunI: 1.5, hemiSky: '#ffe2cf', hemiGround: '#7a6a7a', hemiI: 1.6, lamp: 0.7, bloom: 0.42, grade: [1.02, 0.99, 0.96] },
-  jour: { sky: '#bfe0f4', sun: '#fff1d0', sunI: 2.6, hemiSky: '#e8f2ff', hemiGround: '#a08c70', hemiI: 2.0, lamp: 0.12, bloom: 0.34, grade: [1.01, 1.0, 0.98] },
-  crepuscule: { sky: '#f2a070', sun: '#ff9a60', sunI: 1.2, hemiSky: '#ffc8a0', hemiGround: '#5a4a6a', hemiI: 1.2, lamp: 0.85, bloom: 0.5, grade: [1.04, 0.97, 0.93] },
-  nuit: { sky: '#1c2448', sun: '#7f9cff', sunI: 0.35, hemiSky: '#7080c0', hemiGround: '#30304a', hemiI: 0.85, lamp: 1.0, bloom: 0.6, grade: [0.92, 0.96, 1.08] },
+  aube: { sky: '#f6c9a8', sun: '#ffc79a', sunI: 1.5, hemiSky: '#ffe2cf', hemiGround: '#7a6a7a', hemiI: 1.6, lamp: 0.7, bloom: 0.42, exposure: 1.0, grade: [1.02, 0.99, 0.96] },
+  jour: { sky: '#bfe0f4', sun: '#fff1d0', sunI: 2.6, hemiSky: '#e8f2ff', hemiGround: '#a08c70', hemiI: 2.0, lamp: 0.12, bloom: 0.34, exposure: 1.0, grade: [1.01, 1.0, 0.98] },
+  crepuscule: { sky: '#f2a070', sun: '#ff9a60', sunI: 1.2, hemiSky: '#ffc8a0', hemiGround: '#5a4a6a', hemiI: 1.2, lamp: 0.85, bloom: 0.5, exposure: 1.18, grade: [1.04, 0.97, 0.93] },
+  nuit: { sky: '#1c2448', sun: '#7f9cff', sunI: 0.35, hemiSky: '#7080c0', hemiGround: '#30304a', hemiI: 0.85, lamp: 1.0, bloom: 0.6, exposure: 1.45, grade: [0.92, 0.96, 1.08] },
 };
 const GREY = { soleil: 0, nuages: 0.35, pluie: 0.6, brume: 0.45 };
 
-/** @returns {{ sky, sun, sunI, hemiSky, hemiGround, hemiI, lamp, bloom, grade, sat, grey }} */
+/** @returns {{ sky, sun, sunI, hemiSky, hemiGround, hemiI, lamp, bloom, exposure, grade, sat, grey }} */
 export function interiorLook(phase = 'jour', weather = 'soleil') {
   const b = BASE[phase] || BASE.jour;
   const g = GREY[weather] ?? 0;
@@ -25,6 +25,7 @@ export function interiorLook(phase = 'jour', weather = 'soleil') {
     sky: g ? mix(b.sky, phase === 'nuit' ? '#2a3250' : '#8a98a8', g) : b.sky,
     sat: 1 - 0.18 * g,
     bloom: b.bloom,
+    exposure: b.exposure * (wet ? 1.2 : 1), // the rooms have their own exposure: the outdoor one is tuned for the lawn and the lake
     grey: g,
     wet,
   };

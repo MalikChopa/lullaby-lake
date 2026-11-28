@@ -2,3 +2,5 @@ node_modules/
 *.log
 .env
 test-results/
+plan.svg
+.playwright-mcp/

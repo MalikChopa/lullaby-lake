@@ -321,7 +321,7 @@ export async function createWalk(ctx, view, input) {
       if (goal) {
         if (cat.mode !== 'walk' || cat.repath <= 0) {
           cat.repath = 1.0;
-          cat.path = nav ? findPath(nav, cat.x, cat.z, goal[0], goal[1], { snap: 2, limit: 6000 }).pts : [goal];
+          cat.path = nav ? findPath(nav, cat.x, cat.z, goal[0], goal[1], { snap: 2, limit: 10000 }).pts : [goal];
         }
         cat.mode = 'walk';
       } else if (cat.mode === 'walk' && (!cat.path || !cat.path.length)) cat.mode = 'sit';

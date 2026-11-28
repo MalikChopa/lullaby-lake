@@ -45,7 +45,7 @@ export async function buildNavAsync(world, pause, o = {}) {
 }
 
 function navFrom(B, cell, nx, nz, walk) {
-  return {
+  const nav = {
     cell,
     nx,
     nz,
@@ -65,6 +65,18 @@ function navFrom(B, cell, nx, nz, walk) {
       return k >= 0 && walk[k] === 1;
     },
   };
+  // a pocket of one to three cells cut off from everything (between two rocks, behind a fence post) is closed: standing there, every
+  // tap would answer "no path"; the walker still stands there with the keys, and a tap then starts from the nearest open cell
+  const lab = regions(nav);
+  const count = new Map();
+  for (const l of lab) if (l) count.set(l, (count.get(l) || 0) + 1);
+  for (let k = 0; k < lab.length; k++)
+    if (lab[k] && count.get(lab[k]) < 4) {
+      walk[k] = 0;
+      lab[k] = 0;
+    }
+  nav.lab = lab; // region of each cell (0 = blocked): findPath answers at once when the goal is in another region (the islet from the shore)
+  return nav;
 }
 
 /** Extra clearance of the navigation grid over the walker's own radius (metres). */
@@ -201,6 +213,7 @@ export function findPath(nav, fx, fz, tx, tz, o = {}) {
   const exact = nav.free(nav.idx(tx, tz));
   const goal = exact ? [tx, tz] : nav.centre(g);
   if (s === g) return { found: true, pts: [goal], cells: 0, goal };
+  if (nav.lab && nav.lab[s] !== nav.lab[g]) return { found: false, pts: [], cells: 0, goal };
   const N = nav.nx * nav.nz;
   const cost = new Float32Array(N).fill(Infinity);
   const from = new Int32Array(N).fill(-1);

@@ -6,7 +6,7 @@
 // (no tunnelling, whatever the frame time or the game speed).
 
 import { LAYOUT, PLAYER_RADIUS } from '../data/params.js';
-import { BOUNDS } from '../data/map.js';
+import { BOUNDS, GATE } from '../data/map.js';
 import { landDist, onPier, boundaryDist, onIslet } from './terrain.js';
 import { allProps, PROP_SHAPES, buildingBoxes, fenceBoxes } from './mapgen.js';
 
@@ -110,6 +110,7 @@ export function deckSupports(x, z, r) {
 export function blockerAt(x, z, world, r = PLAYER_RADIUS) {
   const B = world.bounds;
   if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) return 'bounds';
+  if (z > GATE.z && x > GATE.x0 - 2 && x < GATE.x1 + 2) return 'cliff'; // the pass beyond the gate of the valley road: scenery only
   if (!deckSupports(x, z, r)) {
     // the water blocks unless the circle stands on a deck, every edge point on the deck or on land (nobody walks off its sides)
     if (landDist(x, z) < SHORE_MARGIN) return 'water';

@@ -21,7 +21,7 @@ You inherit your grandmother's cabin on the shore of a lake. She used to sing th
 ## What is it?
 
 - **Zen fishing, no defeat.** You progress (gear, spots around the lake, story); you never lose anything. No score, no pressing timer.
-- **Walk the world**: the cabin and its pier, the village (the shop, the workshop, four houses), the reed shallows, the pine forest, then the boat to the deep water and an islet.
+- **Walk the world**: the cabin and its pier, the lakeside path, the village by the water (the quay and the workshop, the square and the shop, the captain's house by the beach, three houses along the main street), the reed shallows, the pine forest and its clearing, then the boat to the deep water and an islet.
 - **Step inside**: every building has its own small room, with the people who live there.
 - **24 fish** to collect, plus **8 dream fish** tied to the story. Each has its hours, weather and spot; the journal gives hints.
 - **A little challenge, never a punishment**: sell your duplicate fish (optional), buy better gear at the shop, orders with no deadline, a short tussle when a fish bites (miss it and the fish swims off, nothing is lost; an "Automatic fight" option exists). Gear wears a little and is repaired at the workshop; it never breaks for good.
@@ -57,13 +57,13 @@ The walking and view keys are read by their place on the keyboard, whatever its 
 
 ## Play locally
 
-The repository holds the game as is, with no build step. Run any static file server at the root of the repository, for example:
+The repository holds the game as is, with no build step. Run a static file server at the root of the repository; the one in the repository only needs Node:
 
 ```
-python -m http.server 8000
+node tools/serve.mjs
 ```
 
-then open `http://localhost:8000/refonte/`. You need a browser that can show 3D (WebGL 2); otherwise the game says so.
+then open `http://localhost:8137/refonte/`. (`python -m http.server` works too, but it sometimes drops connections when the game loads its many files at once.) You need a browser that can show 3D (WebGL 2); otherwise the game says so.
 
 ## What is not verified
 

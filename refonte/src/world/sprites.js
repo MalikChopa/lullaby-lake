@@ -64,7 +64,7 @@ export function createBillboard(base, grid, o = {}) {
   root.add(mesh);
   let blob = null;
   if (o.blob) {
-    blob = new THREE.Mesh(new THREE.PlaneGeometry(o.blob * 2, o.blob * 1.3), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.45, depthWrite: false }));
+    blob = new THREE.Mesh(new THREE.PlaneGeometry(o.blob * 2, o.blob * 1.3), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.34, depthWrite: false }));
     blob.rotation.x = -Math.PI / 2;
     blob.position.y = 0.02;
     blob.renderOrder = 1;

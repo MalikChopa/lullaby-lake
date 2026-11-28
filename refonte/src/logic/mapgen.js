@@ -147,6 +147,16 @@ export function allProps() {
       if (bad) continue;
       for (const b of boxes) if (distToBox(x, z, b) < pr + 1.0) bad = true;
       if (bad) continue;
+      // nothing wild grows on a doorstep: the strip in front of the door wall of each village building stays clear
+      for (const b of BUILDINGS) {
+        if (b.type === 'cabin') continue;
+        const bc = Math.cos(b.rot);
+        const bs = Math.sin(b.rot);
+        const lx = (x - b.x) * bc - (z - b.z) * bs;
+        const lz = (x - b.x) * bs + (z - b.z) * bc;
+        if (lz > 0 && lz < b.d / 2 + 3.2 + pr && Math.abs(lx) < b.w / 2 + pr) bad = true;
+      }
+      if (bad) continue;
       for (const a of AREAS) {
         const keep = a.kind === 'cobble' || a.kind === 'clearing' ? (rule.type === 'fern' || rule.type === 'mushroom' ? -1.5 : 0.8) : a.kind === 'flowers' && !small ? 0.4 : -99;
         if (Math.hypot(x - a.x, z - a.z) < a.r + keep) bad = true;

@@ -27,8 +27,8 @@ export function planks(seed = 1) {
   const knots = Array.from({ length: 3 }, () => [Math.floor(r() * 32), Math.floor(r() * 32)]);
   return make(32, 32, (x, y) => {
     const p = y >> 3;
-    if (y % 8 === 7) return 168;
-    if (x === joints[p] && p % 2 === 0) return 196;
+    if (y % 8 === 7) return 188;
+    if (x === joints[p] && p % 2 === 0) return 206;
     if (knots.some(([kx, ky]) => Math.abs(kx - x) + Math.abs(ky - y) <= 1 && ky % 8 !== 7)) return 185;
     const grain = (x * 7 + p * 13) % 11 === 0 ? -14 : 0;
     return shade[p] + grain + (y % 8 === 0 ? 12 : 0);
@@ -43,8 +43,8 @@ export function shingles(seed = 2) {
     const row = Math.floor(y / 6) % 6;
     const off = row % 2 ? 4 : 0;
     const col = Math.floor((x + off) / 8) % 4;
-    if (y % 6 === 5) return 172;
-    if ((x + off) % 8 === 0) return 196;
+    if (y % 6 === 5) return 192;
+    if ((x + off) % 8 === 0) return 208;
     return tone[row * 4 + col] + (y % 6 === 0 ? 14 : 0);
   });
 }
@@ -52,26 +52,26 @@ export function shingles(seed = 2) {
 /** Stones (chimney, rocks), 16x16. */
 export function stones(seed = 3) {
   const r = mulberry32(seed);
-  const tone = Array.from({ length: 16 }, () => 190 + Math.floor(r() * 60));
+  const tone = Array.from({ length: 16 }, () => 204 + Math.floor(r() * 44));
   return make(16, 16, (x, y) => {
     const row = y >> 2;
     const off = row % 2 ? 2 : 0;
     const col = ((x + off) >> 2) & 3;
-    if (y % 4 === 3 || (x + off) % 4 === 3) return 130;
+    if (y % 4 === 3 || (x + off) % 4 === 3) return 168;
     return tone[row * 4 + col];
   });
 }
 
-/** Ground detail, 32x32: soft value noise with a few bright and dark specks (multiplies the vertex colour of grass, dirt and sand). */
+/** Ground detail, 32x32: soft value noise with a few light specks, no dark ones (multiplies the vertex colour of grass, dirt and sand). */
 export function groundDetail(seed = 4) {
   const r = mulberry32(seed);
   const n = Array.from({ length: 32 * 32 }, () => r());
   return make(32, 32, (x, y) => {
     const v = n[y * 32 + x];
     const s = (n[((y + 1) % 32) * 32 + x] + n[y * 32 + ((x + 1) % 32)] + v) / 3;
-    let g = 214 + Math.floor(s * 30);
-    if (v > 0.97) g = 255;
-    if (v < 0.03) g = 176;
+    let g = 226 + Math.floor(s * 20); // quiet ground: light specks only, no dark ones
+    if (v > 0.97) g = 250;
+    if (v < 0.03) g = 210;
     return g;
   });
 }
@@ -83,10 +83,10 @@ export function bark(seed = 5) {
   return make(8, 16, (x, y) => (y % 5 === (x * 3) % 5 ? 150 : cols[x]));
 }
 
-/** Cobbles, 32x32: rounded stones of 6-9 px with dark joints (plaza, street), multiplied by the ground colour. */
+/** Cobbles, 32x32: rounded stones of 6-9 px, joints a shade darker than the stones (plaza, street), multiplied by the ground colour. */
 export function cobbles(seed = 6) {
   const r = mulberry32(seed);
-  const pts = Array.from({ length: 18 }, () => [r() * 32, r() * 32, 200 + Math.floor(r() * 55)]);
+  const pts = Array.from({ length: 18 }, () => [r() * 32, r() * 32, 212 + Math.floor(r() * 40)]);
   return make(32, 32, (x, y) => {
     let d1 = 99;
     let d2 = 99;
@@ -101,7 +101,7 @@ export function cobbles(seed = 6) {
             t = tone;
           } else if (d < d2) d2 = d;
         }
-    if (d2 - d1 < 1.1) return 128;
+    if (d2 - d1 < 1.1) return 172; // joints: a shade darker than the stones, not a black grid
     return Math.min(255, t + (d1 < 2 ? 14 : 0));
   });
 }

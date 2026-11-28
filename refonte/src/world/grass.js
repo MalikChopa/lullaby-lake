@@ -47,24 +47,27 @@ export function fieldUniforms(tex) {
   return { uField: { value: tex }, uFieldInfo: { value: new THREE.Vector4(I.x0, I.z0, I.cell, I.nx) }, uFieldN: { value: new THREE.Vector2(I.nx, I.nz) } };
 }
 
-/** Tuft: 3 blades (5 vertices, 3 triangles each), 1 m tall (scaled per tuft), normals up, base darker than the tip. */
+/**
+ * Tuft: 3 blades (5 vertices, 3 triangles each), 1 m tall (scaled per tuft), normals up. Soft look: short, wide, blunt blades (leaves, not
+ * needles), close to the colour of the ground they stand on, a little lighter and warmer toward the tip (a highlight, no dark feet).
+ */
 function tuftGeometry() {
   const pos = [];
   const col = [];
   const idx = [];
-  const blades = [[0, 0, 0.0, 1.0], [0.07, 0.03, 2.1, 0.82], [-0.06, 0.05, 4.2, 0.9]];
+  const blades = [[0, 0, 0.0, 1.0], [0.09, 0.04, 2.1, 0.8], [-0.08, 0.06, 4.2, 0.9]];
   for (const [ox, oz, a, hk] of blades) {
     const c = Math.cos(a);
     const s = Math.sin(a);
-    const w = 0.06;
-    const lean = 0.12;
-    const pts = [[-w, 0], [w, 0], [-w * 0.6, 0.45], [w * 0.6, 0.45], [0, 1]];
+    const w = 0.075;
+    const lean = 0.08;
+    const pts = [[-w * 0.7, 0], [w * 0.7, 0], [-w, 0.5], [w, 0.5], [0, 1]];
     const base = pos.length / 3;
     for (const [x, y] of pts) {
       const yy = y * hk;
       pos.push(ox + x * c + lean * y * s, yy, oz - x * s + lean * y * c);
-      const k = 0.38 + 0.62 * y;
-      col.push(k, k, k);
+      const k = 0.86 + 0.2 * y;
+      col.push(k * (1 + 0.04 * y), k, k * (1 - 0.1 * y));
     }
     idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
   }
@@ -90,12 +93,13 @@ function flowerGeometry() {
   const y = 0.28;
   quad([-s, y - s, 0], [s, y - s, 0], [s, y + s, 0], [-s, y + s, 0], [1, 1, 1]);
   quad([0, y - s, -s], [0, y - s, s], [0, y + s, s], [0, y + s, -s], [1, 1, 1]);
-  quad([-s, y, -s], [s, y, -s], [s, y, s], [-s, y, s], [1.15, 1.15, 1.15]);
+  quad([-s, y, -s], [s, y, -s], [s, y, s], [-s, y, s], [1.06, 1.06, 1.06]);
   return { pos, col, idx };
 }
 
-const GRASS_TONES = ['#79c058', '#6ab450', '#8ccc62', '#9ac458', '#5ea84c', '#a8d06a', '#72b85a'].map((h) => lin(h));
-const FLOWER_TONES = ['#ffd987', '#f08aa0', '#c9a0ff', '#fff3c4', '#ff9a6a', '#8ab8ff', '#ffffff'].map((h) => lin(h, 1.15));
+// the tones of the lawn under them (world/terrain3d.js GRASS), a touch lighter: the blades blend into the ground instead of standing out
+const GRASS_TONES = ['#8ec472', '#84bc6a', '#9ccc7e', '#96c674', '#88be6c', '#a2ce7c', '#90c470'].map((h) => lin(h));
+const FLOWER_TONES = ['#ffd987', '#f4a0b2', '#cfb0ff', '#fff3c4', '#ffac84', '#9cc4ff', '#ffffff'].map((h) => lin(h));
 
 function makeLayer(kind, count, win, fieldTex, seed) {
   const g = kind === 'grass' ? tuftGeometry() : flowerGeometry();
@@ -111,7 +115,7 @@ function makeLayer(kind, count, win, fieldTex, seed) {
   for (let i = 0; i < count; i++) {
     a.set([rng() * win, rng() * win, rng(), rng()], i * 4);
     const t = tones[Math.floor(rng() * tones.length)];
-    const k = kind === 'grass' ? 0.85 + rng() * 0.3 : 1;
+    const k = kind === 'grass' ? 0.95 + rng() * 0.1 : 1;
     tone.set([t[0] * k, t[1] * k, t[2] * k], i * 3);
   }
   geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(a, 4));
@@ -140,21 +144,24 @@ function makeLayer(kind, count, win, fieldTex, seed) {
         float edge = 1.0 - smoothstep( uWin * 0.36, uWin * 0.5, max( abs( root.x - uCenter.x ), abs( root.y - uCenter.y ) ) );
         ${
           kind === 'grass'
-            ? `float keep = step( aSeed.z, f.g );
+            ? `// clumps with open lawn between them (a fixed pattern of the world: nothing swims), full density in the heart of a clump
+        float cl = 0.5 + 0.5 * sin( root.x * 1.6 + sin( root.y * 1.1 ) * 1.9 ) * cos( root.y * 1.4 - root.x * 0.5 );
+        float keep = step( aSeed.z, f.g * mix( 0.3, 1.0, smoothstep( 0.4, 0.66, cl ) ) );
         float tall = step( aSeed.w, f.a );
-        float hgt = mix( 0.34 + 0.18 * aSeed.w, 0.72 + 0.3 * aSeed.z, tall ) * keep * edge;`
+        // short lawn 15-24 cm, tall grass 36-52 cm; the blades shrink where the grass thins out (path edges, shores, door steps)
+        float hgt = mix( 0.15 + 0.09 * aSeed.w, 0.36 + 0.16 * aSeed.z, tall ) * ( 0.55 + 0.45 * smoothstep( 0.15, 0.7, f.g ) ) * keep * edge;`
             : `float keep = step( aSeed.z, f.b );
         float hgt = ( 0.8 + 0.5 * aSeed.w ) * keep * edge;`
         }
         float ang = aSeed.z * 37.0 + aSeed.w * 11.0;
         float ca = cos( ang ); float sa = sin( ang );
-        transformed = vec3( transformed.x * ca - transformed.z * sa, transformed.y, transformed.x * sa + transformed.z * ca ) * vec3( ${kind === 'grass' ? '1.0 + aSeed.w * 0.6' : 'hgt'}, hgt, ${kind === 'grass' ? '1.0 + aSeed.w * 0.6' : 'hgt'} );
+        transformed = vec3( transformed.x * ca - transformed.z * sa, transformed.y, transformed.x * sa + transformed.z * ca ) * vec3( ${kind === 'grass' ? '( 1.0 + aSeed.w * 0.6 ) * step( 0.001, hgt )' : 'hgt'}, hgt, ${kind === 'grass' ? '( 1.0 + aSeed.w * 0.6 ) * step( 0.001, hgt )' : 'hgt'} ); // a tuft that is not kept collapses to nothing (no flat shards on the slopes)
         float hk = clamp( position.y, 0.0, 1.0 ); hk *= hk;
         // travelling gusts + small flutter
         float ph = root.x * 0.35 + root.y * 0.22;
         float gust = sin( uTime * 0.9 - root.x * 0.08 - root.y * 0.05 );
-        vec2 sway = vec2( sin( uTime * 1.3 + ph ) * 0.6 + 0.35 * sin( uTime * 2.7 + ph * 2.3 ) + gust * 0.9, 0.4 * cos( uTime * 1.1 + ph * 1.7 ) + gust * 0.3 );
-        transformed.xz += sway * 0.07 * uWind * hk * ( 0.6 + hgt );
+        vec2 sway = vec2( sin( uTime * 1.3 + ph ) * 0.6 + 0.2 * sin( uTime * 2.1 + ph * 2.3 ) + gust * 0.9, 0.4 * cos( uTime * 1.1 + ph * 1.7 ) + gust * 0.3 );
+        transformed.xz += sway * 0.05 * uWind * hk * ( 0.6 + hgt );
         vec2 away = root - uPlayer.xz;
         float dd = length( away );
         float push = ( 1.0 - smoothstep( 0.25, 0.9, dd ) ) * step( abs( f.r - uPlayer.y ), 0.6 );
@@ -167,9 +174,12 @@ function makeLayer(kind, count, win, fieldTex, seed) {
       .replace('#include <common>', `#include <common>\nuniform vec2 uCloudOff; uniform float uCloudCover; uniform float uCloudShadow; uniform float uWet;\nvarying vec3 vWP;\n${GLSL_CLOUD}`)
       .replace('void main() {', 'void main() {\nfloat llCloud = ll_cloudShade( vWP.xz, uCloudOff, uCloudCover, uCloudShadow );')
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= llCloud;'))
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - 0.22 * uWet;');
+      // both faces of a blade are lit like the ground it grows on: three.js flips the normal of a back face, which pointed half of the
+      // blades at the ground (lit by the dark ground colour only: a lawn of near-black needles)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal );')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - 0.26 * uWet;');
   };
-  mat.customProgramCacheKey = () => 'grass-' + kind;
+  mat.customProgramCacheKey = () => 'grass2-' + kind;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   mesh.receiveShadow = true;

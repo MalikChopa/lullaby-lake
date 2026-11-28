@@ -22,12 +22,14 @@ const PINE_HEIGHT = { pine_a: 4.2, pine_b: 4.8, pine_c: 4.3, pine_d: 3.9, pine_e
 const PINE_GIRTH = { pine_a: 1.15, pine_b: 1.2, pine_c: 1.05, pine_d: 0.85, pine_e: 0.95, pine_f: 0.9 };
 const TREES = ['tree_a', 'tree_b', 'tree_c', 'tree_d'];
 const BUSHES = ['bush_a', 'bush_b', 'bush_c', 'bush_d'];
-const BUSH_HEX = ['#5f9a46', '#8aa848', '#b8743e', '#3f7a46', '#4c8a52'];
-const TREE_HEX = ['#5f9a46', '#76ae50'];
+// soft foliage: light, a little greyed greens (sage pines, fresh leafy greens, one russet), never the darkest mass of the picture
+const BUSH_HEX = ['#7eb266', '#a6bc6e', '#cc9866', '#669c6e', '#72a876'];
+const TREE_HEX = ['#7eb266', '#92c074'];
+const PINE_HEX = ['#6aa684', '#5e9a7a', '#86b070']; // the pine models keep a cooler, bluer green than the lawn: their outline reads
 
 // round 2: the forest is a mix (pines, round and slim leafy trees, young pines), not one family. [id, height, girth]
 const LEAFY = [['tree_c', 4.6, 1.3], ['tree_g', 4.2, 1.5], ['tree_e', 4.4, 1.3], ['tree_d', 3.4, 1.5]];
-const LEAFY_HEX = ['#5f9a46', '#76ae50', '#4c8a52', '#8aa848', '#5f9a46', '#b8743e'];
+const LEAFY_HEX = ['#7eb266', '#92c074', '#72a876', '#a6bc6e', '#7eb266', '#cc9866'];
 const YOUNG = [['pine_s', 2.8, 1.3], ['pine_g', 2.5, 1.3], ['pine_k', 3.4, 1.2]];
 
 /** The pines. lod = the far, cheap ones (the two lowest-poly variants). */
@@ -44,7 +46,7 @@ export function pine(B, p, ctx, lod = false) {
         const occ = ctx.occ('pine', [p.x, y + 2 * s, p.z], 1.4 * s);
         B.mleaf.occ = occ;
         const hex = LEAFY_HEX[Math.floor(hash2(p.x * 5.1, p.z * 2.9) * LEAFY_HEX.length)];
-        stamp(B.mleaf, m, { x: p.x, y, z: p.z, rot: p.rot, h: h * s, sx: g, sz: g, vary: 0.14, sway: swayAbove(y + 1.0 * s, 3 * s), swap: leafy ? { leaf: hex } : undefined });
+        stamp(B.mleaf, m, { x: p.x, y, z: p.z, rot: p.rot, h: h * s, sx: g, sz: g, vary: 0.14, sway: swayAbove(y + 1.0 * s, 3 * s), swap: leafy ? { leaf: hex } : { water: PINE_HEX[p.v % 3], leaf: PINE_HEX[p.v % 3] } }); // the raw pine green (a teal) is in the 'water' colour class
         B.mleaf.occ = 0;
         return true;
       }
@@ -59,7 +61,7 @@ export function pine(B, p, ctx, lod = false) {
   const occ = lod ? 0 : ctx.occ('pine', [p.x, y + 2.2 * s, p.z], 1.5 * s);
   const b = B.mleaf;
   b.occ = occ;
-  stamp(b, m, { x: p.x, y, z: p.z, rot: p.rot, h: PINE_HEIGHT[id] * s, sx: PINE_GIRTH[id], sz: PINE_GIRTH[id], vary: 0.18, sway: swayAbove(y + 1.2 * s, 4 * s), tint: p.v % 3 === 2 ? [1.15, 1.12, 0.78] : null });
+  stamp(b, m, { x: p.x, y, z: p.z, rot: p.rot, h: PINE_HEIGHT[id] * s, sx: PINE_GIRTH[id], sz: PINE_GIRTH[id], vary: 0.18, sway: swayAbove(y + 1.2 * s, 4 * s), swap: { water: PINE_HEX[p.v % 3], leaf: PINE_HEX[p.v % 3] } });
   b.occ = 0;
   return true;
 }
@@ -125,7 +127,7 @@ export function fern(B, p, ctx) {
   if (!have('fern_a', 'fern_b')) return false;
   const y = ctx.h(p.x, p.z) - 0.02;
   const big = p.v % 3 !== 2;
-  stamp(B.dfoliage, getModel(big ? 'fern_a' : 'fern_b'), { x: p.x, y, z: p.z, rot: p.rot * 2, w: (big ? 0.95 : 0.55) * p.s, vary: 0.2, sway: swayAbove(y, 0.4), swap: { leaf: p.v % 2 ? '#4f8e44' : '#5f9e4a' } });
+  stamp(B.dfoliage, getModel(big ? 'fern_a' : 'fern_b'), { x: p.x, y, z: p.z, rot: p.rot * 2, w: (big ? 0.95 : 0.55) * p.s, vary: 0.2, sway: swayAbove(y, 0.4), swap: { leaf: p.v % 2 ? '#74ac62' : '#82b86a' } });
   return true;
 }
 
@@ -179,7 +181,7 @@ export const buildingModels = (bd) => have('wall_block', 'wall_wood', 'roof', 'c
 /** True when the door and the shuttered window panels are loaded (the code-made door and window frames are drawn otherwise). */
 export const frontModels = () => have('door', 'window');
 /** The cabin (the start place, a timber log cabin): warm honey walls, a rust-red roof. */
-const CABIN_STYLE = { wall: '#c98e5a', frame: '#8a5a3a', roof: '#b0584a', edge: '#7a3a34' };
+const CABIN_STYLE = { wall: '#d4a070', frame: '#9c6c4c', roof: '#c06e5e', edge: '#8e4e46' };
 
 /**
  * The shell of a house: a plaster (or timber) block of the footprint, the gable roof, the chimney. `at(lx, ly, lz)` = the building's local frame
@@ -194,17 +196,21 @@ export function houseShell(B, bd, at, gy, wallH, roofH, st) {
   const D = bd.d;
   const wall = getModel(workshop ? 'wall_wood' : 'wall_block');
   const [x, , z] = at(0, 0, 0);
-  const wallHex = cabin ? st.wall : workshop ? '#a87a52' : st.wall;
+  const wallHex = cabin ? st.wall : workshop ? '#bc9068' : st.wall;
   const frameHex = cabin ? st.frame : workshop ? '#6a4a34' : st.frame;
   stamp(workshop ? B.wood : B.plaster, wall, { x, y: gy + 0.12, z, rot: bd.rot, sx: W / wall.w, sy: wallH / wall.h, sz: D / wall.d, swap: workshop ? { wood: wallHex } : { stone: wallHex, wood: frameHex } });
   const roof = getModel('roof');
   const top = gy + 0.12 + wallH;
-  const roofHex = cabin ? st.roof : workshop ? '#6a6a7a' : st.roof;
-  const edgeHex = cabin ? st.edge : workshop ? '#3a3a4a' : st.edge;
+  const roofHex = cabin ? st.roof : workshop ? '#8a8a9c' : st.roof;
+  const edgeHex = cabin ? st.edge : workshop ? '#5c5c74' : st.edge;
   stamp(B.roof, roof, { x, y: top - 0.26, z, rot: bd.rot, sx: (W + 0.8) / roof.w, sy: (roofH + 0.3) / roof.h, sz: (D + 0.8) / roof.d, swap: { leaf: roofHex, wood: edgeHex, stone: edgeHex } });
   const chim = getModel('chimney');
   const [chx, , chz] = at(W * 0.27, 0, -D * 0.17);
+  // the chimney stands on the roof: it fades with the roof, not with the walls (else it stays solid in front of the angler)
+  const wallsOcc = B.stone.occ;
+  B.stone.occ = B.roof.occ;
   stamp(B.stone, chim, { x: chx, y: top - 0.1, z: chz, rot: bd.rot, sx: 2.6, sy: roofH + 0.95, sz: 1.8, swap: { stone: '#a89a90' } });
+  B.stone.occ = wallsOcc;
 }
 
 /**

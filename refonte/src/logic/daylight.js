@@ -126,6 +126,7 @@ export function lightAt(frac, mix, config, sky) {
     cloudColor: lerp3(acc('cloud'), rainSky, rain),
     cloudShadow: fx.clouds * 0.45 * (1 - 0.6 * rain) * Math.min(1, sunI / 1.5),
     shadowSoft: 1 + 1.5 * cloudy + 2 * mist + rain,
+    shadowI: acc('shadowI') * (1 - 0.3 * cloudy - 0.45 * mist - 0.4 * rain), // under clouds, mist or rain the shadows almost dissolve
     discs: 1 - fx.dim, // how visible the sun and moon discs are
   };
   return out;

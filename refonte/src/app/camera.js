@@ -93,7 +93,9 @@ export function createCameraRig(ctx, view, tiers, input, walk) {
       }
       // J10: the fishing lantern the angler carries is one more light source (the nearest, d = 0), at night only (it follows the lamp level)
       if (R.carried && L.lamp > 0.02) scored.push({ s: { x: R.carried.x, y: R.carried.y, z: R.carried.z, kind: 'carried' }, k: Math.min(1, L.lamp * R.carried.k), d: 0 });
-      scored.sort((a, b) => a.d - b.d);
+      // a lamp or a lantern wins over a window up to twice as near: the lit windows of a wall must not take all the real lights
+      const rank = (e) => e.d * (e.s.kind === 'window' ? 2 : 1);
+      scored.sort((a, b) => rank(a) - rank(b));
       R.lightsOn = scored.slice(0, view.pool.length);
       view.pool.forEach((pt, i) => {
         const e = R.lightsOn[i];

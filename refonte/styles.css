@@ -26,7 +26,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0a20; col
 }
 canvas#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
 canvas#scene:focus-visible { outline: 3px solid #ffd987; outline-offset: -3px; }
-.vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, #120c2a99 100%); }
+.vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 62%, #2a1c4040 100%); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 button, input, label, select { font: inherit; }
 :focus-visible { outline: max(2px, calc(var(--u) * 1)) dashed #fff; outline-offset: calc(var(--u) * 2); }
@@ -39,7 +39,7 @@ button, input, label, select { font: inherit; }
 #app, .ui { font-variant-ligatures: none; }
 .sbody, .sheet, #page, .home-col, .card { scrollbar-width: thin; scrollbar-color: #ffd987 #2b2358; }
 .dim { position: absolute; inset: 0; background: #130f2c99; }
-#s-home .dim { background: radial-gradient(ellipse at 50% 52%, #130f2c8c 0%, #130f2c66 45%, #130f2c99 100%); } /* brief 33: a little darker behind the text (the sound note was 4.37 : 1 over the bright lake by day) */
+#s-home .dim { background: radial-gradient(ellipse at 50% 52%, #130f2ca3 0%, #130f2c85 45%, #130f2c9e 100%); } /* a little darker behind the text: over the softer, lighter picture the sound note stays above 4.5 : 1 by day */
 #s-home .home-col > * { text-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) #130f2c, calc(var(--u) * 1) calc(var(--u) * 1) 0 #130f2c; }
 
 /* ---- J7/J8 HUD (in --px) ---- */

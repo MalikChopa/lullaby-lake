@@ -1,5 +1,5 @@
 // The cosmetic decor (logic/decor.js lists it, data/map.js DECOR holds the hand-placed items): camp life, firewood, a washing line, a rain barrel,
-// an oar against the wall, flower beds, pots, hedges, a cart. Everything is made of Kenney models (world/models.js) merged into the chunk builders of
+// an oar against the wall, flower beds, pots, hedges, a cart, vegetable beds. Everything is made of Kenney models (world/models.js) merged into the chunk builders of
 // the world (no extra draw call). An item whose models are not loaded is simply not drawn (it is only decoration: the game never depends on it).
 // Item = [kind, x, z, rot, scale]; ground height from ctx.h. Small things go to the "detail" families (dflat: hidden beyond the tier's detail distance).
 
@@ -281,7 +281,7 @@ function hedge(B, G, ctx, [, x, z, rot, s]) {
     const px = x + (Math.cos(rot) * s * t) / n;
     const pz = z - (Math.sin(rot) * s * t) / n;
     // the model lies along its local z: its heading is rot + 90 degrees from the item's direction (cos rot, -sin rot)
-    stamp(B.flat, getModel('hedge_l'), { x: px, y: ctx.h(px, pz) - 0.05, z: pz, rot: rot + Math.PI / 2, sx: 0.8, sy: 0.75, sz: s / n + 0.02, vary: 0.12, swap: { leaf: i % 2 ? '#4c8a52' : '#5f9a46' } });
+    stamp(B.flat, getModel('hedge_l'), { x: px, y: ctx.h(px, pz) - 0.05, z: pz, rot: rot + Math.PI / 2, sx: 0.8, sy: 0.75, sz: s / n + 0.02, vary: 0.12, swap: { leaf: i % 2 ? '#72a876' : '#7eb266' } });
   }
   return true;
 }
@@ -294,7 +294,30 @@ function pot(B, G, ctx, [, x, z, rot, s]) {
   return true;
 }
 
-const KINDS = { campfire, tent, rack, bedroll, bucket, chopblock, woodpile, washline, oar, rainbarrel, crates, cart, flowers, hedge, pot };
+/** A vegetable bed: three ridges of earth along (cos rot, -sin rot), a row of greens on each (cabbages, leaves, something in flower). scale 1 = 2 m long. */
+const PLOT_ROWS = [['bush_a', 0.36, { leaf: '#5d9a4a' }], ['fern_a', 0.34, null], ['fl_y1', 0.3, null]];
+function plot(B, G, ctx, [, x, z, rot, s]) {
+  if (!have('bush_a', 'fern_a', 'fl_y1')) return false;
+  const soil = lin('#5a4030');
+  const top = lin('#6b4c38');
+  const len = 2.0 * s;
+  for (let r = 0; r < 3; r++) {
+    const lz = (r - 1) * 0.62 * s;
+    const [cx, cz] = loc(x, z, rot, 0, lz);
+    B.flat.box(cx, ctx.h(cx, cz) - 0.06, cz, len, 0.2, 0.4 * s, soil, rot, top);
+    const [id, h, swap] = PLOT_ROWS[(r + Math.floor(hash2(x, z) * 3)) % 3];
+    const n = Math.max(3, Math.round(len / 0.48));
+    for (let i = 0; i < n; i++) {
+      const [px, pz] = loc(x, z, rot, ((i + 0.5) / n - 0.5) * (len - 0.3), lz);
+      const y = ctx.h(px, pz) + 0.12;
+      const k = hash2(px * 2.1, pz * 3.7);
+      stamp(B.dflat, getModel(id), { x: px, y, z: pz, rot: k * 6.28, h: h * (0.85 + 0.3 * k), vary: 0.1, ...(swap ? { swap } : {}), ...(id === 'bush_a' ? {} : { sway: [y, 0.3] }) });
+    }
+  }
+  return true;
+}
+
+const KINDS = { campfire, tent, rack, bedroll, bucket, chopblock, woodpile, washline, oar, rainbarrel, crates, cart, flowers, hedge, pot, plot };
 
 /** Draws one decor item into the builders of its chunk; false when its models are missing (nothing drawn). */
 export function drawDecor(B, G, ctx, item) {

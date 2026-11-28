@@ -1,7 +1,7 @@
 // Fishing spots: which spot the angler stands on, and where a cast lands (always in the water in front of the spot). Pure.
 
 import { SPOTS } from '../data/map.js';
-import { landDist } from './terrain.js';
+import { landDist, deckAt } from './terrain.js';
 
 /** The spot under (x, z), or null. A spot is a circle (r) or, for the pier end, the J7 rectangle (area). */
 export function spotAt(x, z, spots = SPOTS) {
@@ -30,6 +30,12 @@ export function castLanding(x, z, spot, u, reach = 1) {
   let pz = oz + fz * d;
   for (let i = 0; i < 40 && landDist(px, pz) > -0.9; i++) {
     d += 0.25;
+    px = ox + fx * d;
+    pz = oz + fz * d;
+  }
+  // nor on a deck further out (a long cast from Pine Point reached the reed boardwalk): come back to open water
+  for (let i = 0; i < 40 && d > 1.5 && deckAt(px, pz, -0.4); i++) {
+    d -= 0.25;
     px = ox + fx * d;
     pz = oz + fz * d;
   }

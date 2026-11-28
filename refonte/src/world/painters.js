@@ -9,18 +9,18 @@ import { SIGN, signUV } from '../art/signs.js';
 import * as MP from './modelProps.js';
 
 const PINE_COLS = [
-  [lin('#2f6a5a'), lin('#3a7a5e'), lin('#4f8a6a'), lin('#24584e')],
-  [lin('#25564e'), lin('#2c6656'), lin('#36745e'), lin('#1c463e')],
-  [lin('#46804a'), lin('#55904e'), lin('#68a056'), lin('#386a3e')],
+  [lin('#6aa684'), lin('#78b08c'), lin('#8cbc98'), lin('#5a947a')],
+  [lin('#5e9a7a'), lin('#6aa684'), lin('#78b08c'), lin('#508a6e')],
+  [lin('#86b070'), lin('#92bc7a'), lin('#a2c88a'), lin('#74a260')],
 ];
-const LEAF_COLS = [[lin('#5f9a46'), lin('#76ae50'), lin('#4c843e')], [lin('#8aa848'), lin('#a0bc56'), lin('#6c8c3c')]];
+const LEAF_COLS = [[lin('#7eb266'), lin('#92c074'), lin('#6aa058')], [lin('#a6bc6e'), lin('#b6cc7c'), lin('#8ea45c')]];
 // J9-B: bushes vary with the place (a "season" patchwork): fresh green, yellow-green, autumn russet, dark green in flower
 const BUSH_COLS = [
-  [lin('#5f9a46'), lin('#76ae50'), lin('#4c843e'), null],
-  [lin('#8aa848'), lin('#a0bc56'), lin('#6c8c3c'), null],
-  [lin('#b8743e'), lin('#d0904a'), lin('#94582e'), null],
-  [lin('#3f7a46'), lin('#4f8a4e'), lin('#336a3c'), [lin('#f6a0b8'), lin('#fff0c0')]],
-  [lin('#4c8a52'), lin('#62a05a'), lin('#3c7444'), [lin('#a8b8ff'), lin('#fff6e0')]],
+  [lin('#7eb266'), lin('#92c074'), lin('#6aa058'), null],
+  [lin('#a6bc6e'), lin('#b6cc7c'), lin('#8ea45c'), null],
+  [lin('#cc9866'), lin('#dcac76'), lin('#b08052'), null],
+  [lin('#669c6e'), lin('#76ac7a'), lin('#588c60'), [lin('#f6a0b8'), lin('#fff0c0')]],
+  [lin('#72a876'), lin('#84b884'), lin('#629666'), [lin('#a8b8ff'), lin('#fff6e0')]],
 ];
 const hash2 = (x, z) => {
   const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
@@ -576,10 +576,10 @@ function gableRoof(R, at, top, w, d, roofH, colA, colB, colEdge) {
 }
 
 const HOUSE_STYLES = [
-  { wall: '#efe2c8', frame: '#7a4a34', roof: '#5f86a2', roofB: '#4f7692', edge: '#3a4f68', door: '#7a4a34' },
-  { wall: '#e8c8a8', frame: '#6a3a2a', roof: '#b0605a', roofB: '#a0504a', edge: '#7a3a3a', door: '#4a6a4a' },
-  { wall: '#f2ead8', frame: '#5a4a3a', roof: '#6a8a5a', roofB: '#5a7a4a', edge: '#3a5a3a', door: '#8a5a3a' },
-  { wall: '#dcd0e8', frame: '#5a4060', roof: '#9a5a6a', roofB: '#8a4a5a', edge: '#6a3a4a', door: '#5a5a8a' },
+  { wall: '#f3e7d2', frame: '#946650', roof: '#7e9fb8', roofB: '#6f91aa', edge: '#587088', door: '#946650' },
+  { wall: '#eed5b9', frame: '#885a48', roof: '#c67a72', roofB: '#b86c64', edge: '#945450', door: '#688868' },
+  { wall: '#f5eede', frame: '#786656', roof: '#86a478', roofB: '#78966a', edge: '#5a7856', door: '#a07656' },
+  { wall: '#e6dcee', frame: '#765c7c', roof: '#b27886', roofB: '#a46a78', edge: '#845262', door: '#7676a4' },
 ];
 
 /**
@@ -605,14 +605,14 @@ export function building(B, bd, ctx, G) {
   const fam = cabin || bd.type === 'workshop' ? B.wood : B.plaster;
   for (const b of [B.wood, B.plaster, B.stone, B.flat]) b.occ = wallsId;
   B.roof.occ = roofId;
-  const WALL = lin(cabin ? '#c98e5a' : bd.type === 'workshop' ? '#a87a52' : st.wall);
+  const WALL = lin(cabin ? '#d4a070' : bd.type === 'workshop' ? '#bc9068' : st.wall);
   box(B.stone, 0, gy - 0.3, 0, W + 0.3, 0.42, D + 0.3, lin('#9a8e86'));
   // art pass: the shell (walls with their trims, gable roof, chimney) from the Kenney Fantasy Town pieces when they are loaded
   const shell = MP.buildingModels(bd);
   if (shell) MP.houseShell(B, bd, at, gy, wallH, roofH, st);
   else box(fam, 0, gy + 0.12, 0, W, wallH, D, WALL, WALL);
   // corner posts / timber frame
-  const FR = lin(cabin ? '#8a5a3a' : bd.type === 'workshop' ? '#6a4a34' : st.frame);
+  const FR = lin(cabin ? '#9c6c4c' : bd.type === 'workshop' ? '#6a4a34' : st.frame);
   if (!shell) for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(B.wood, (dx * W) / 2, gy + 0.12, (dz * D) / 2, 0.24, wallH, 0.24, FR);
   if (!cabin && bd.type !== 'workshop' && !shell) {
     box(B.wood, 0, gy + 0.12 + wallH - 0.12, D / 2 + 0.02, W, 0.14, 0.06, FR);
@@ -627,9 +627,9 @@ export function building(B, bd, ctx, G) {
     if (sx > 0) fam.tri(a, cc, b2, WALL);
     else fam.tri(b2, cc, a, WALL);
   }
-  const RO = lin(cabin ? '#9a5a6a' : bd.type === 'workshop' ? '#6a6a7a' : st.roof);
-  const ROB = lin(cabin ? '#9a5a6a' : bd.type === 'workshop' ? '#5a5a6a' : st.roofB);
-  const EDGE = lin(cabin ? '#8a3a3a' : bd.type === 'workshop' ? '#3a3a4a' : st.edge);
+  const RO = lin(cabin ? '#c06e5e' : bd.type === 'workshop' ? '#8a8a9c' : st.roof);
+  const ROB = lin(cabin ? '#b46256' : bd.type === 'workshop' ? '#7c7c90' : st.roofB);
+  const EDGE = lin(cabin ? '#8e4e46' : bd.type === 'workshop' ? '#5c5c74' : st.edge);
   if (!shell) {
     gableRoof(B.roof, at, top, W, D, roofH, RO, ROB, EDGE);
     const ridgeBeam = at(0, 0, 0);
@@ -637,7 +637,11 @@ export function building(B, bd, ctx, G) {
   }
   // chimney with smoke
   const [chx, , chz] = at(W * 0.27, 0, -D * 0.17);
-  if (!shell) B.stone.box(chx, top + 0.3, chz, 0.6, roofH + 0.6, 0.6, lin('#a89a90'), bd.rot, lin('#6a5a58'));
+  if (!shell) {
+    B.stone.occ = roofId; // fades with the roof
+    B.stone.box(chx, top + 0.3, chz, 0.6, roofH + 0.6, 0.6, lin('#a89a90'), bd.rot, lin('#6a5a58'));
+    B.stone.occ = wallsId;
+  }
   ctx.out.chimneys.push([chx, top + roofH + 0.95, chz]);
   // front: door, windows, step
   const fz = D / 2;
