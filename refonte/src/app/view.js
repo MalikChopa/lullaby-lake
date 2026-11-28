@@ -147,6 +147,11 @@ export async function createView(ctx) {
   ring.rotation.x = -Math.PI / 2;
   ring.visible = false;
   ring.renderOrder = 2;
+  // a dark rim under it: the cream ring alone is lost on the light lawn by day
+  const ringRim = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.46, 8, 1), new THREE.MeshBasicMaterial({ color: 0x2a1c40, transparent: true, opacity: 0.6, depthWrite: false }));
+  ringRim.position.z = -0.004; // the ring lies flat: its local z is up
+  ringRim.renderOrder = 1;
+  ring.add(ringRim);
   scene.add(ring);
 
   mark('view-end');

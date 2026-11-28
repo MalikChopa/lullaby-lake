@@ -62,7 +62,7 @@ export function createPost(renderer, scene, camera, tier, w, h) {
   const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: tier.msaa || 0 });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.5, 0.55, 0.82);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.5, 0.72, 0.76);
   composer.addPass(bloom);
   const output = new OutputPass();
   output.material.depthTest = false;

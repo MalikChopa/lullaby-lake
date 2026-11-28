@@ -30,7 +30,8 @@ export function doorFronts() {
 /**
  * The circles a decor item covers on the ground ({ x, z, r }), by kind. d = [kind, x, z, rot, scale].
  * kinds: campfire (fire + log seats), tent, rack (fish drying frame), bedroll, bucket, chopblock (stump + axe), woodpile, washline (two posts, a line,
- * scale = its length), oar, rainbarrel, crates, flowers (a bed, scale = radius), hedge (scale = length, along rot), cart, pot, steps, banner.
+ * scale = its length), oar, rainbarrel, crates, flowers (a bed, scale = radius), hedge (scale = length, along rot), cart, pot, plot (a vegetable
+ * bed), steps, banner.
  */
 export function decorCircles(d) {
   const [k, x, z, rot = 0, s = 1] = d;
@@ -62,6 +63,8 @@ export function decorCircles(d) {
       return [{ x, z, r: 1.0 * s }];
     case 'flowers':
       return [{ x, z, r: s }];
+    case 'plot':
+      return [{ x, z, r: 1.2 * s }]; // a vegetable bed, about 2 m x 1.7 m at scale 1
     case 'banner':
       return [{ x, z, r: 0.2 }];
     case 'steps':
@@ -102,6 +105,8 @@ export function decorGround(d) {
       return { r: 1.0 * s, a: 0.7 };
     case 'chopblock':
       return { r: 0.9 * s, a: 0.7 };
+    case 'plot':
+      return { r: 1.55 * s, a: 0.9 };
     default:
       return null;
   }

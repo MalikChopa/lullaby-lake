@@ -41,9 +41,9 @@ export const SPRITE_LEAN = 0.35;
  * shadowHalf = half size of the sun's shadow box (metres, follows the angler); fireflies / motes = particle counts.
  */
 export const TIERS = Object.freeze({
-  low: { post: false, bloom: false, tilt: false, msaa: 0, foliageShadows: false, shadowSize: 1024, shadowRadius: 1, grass: 12000, grassWin: 26, flowers: 900, rain: 500, maxPixelRatio: 1, spriteShadows: false, viewDist: 46, detailDist: 22, shadowHalf: 13, fireflies: 30, motes: 30 },
-  mid: { post: true, bloom: true, tilt: false, msaa: 0, shadowSize: 2048, shadowRadius: 3, grass: 30000, grassWin: 32, flowers: 2000, rain: 1000, maxPixelRatio: 1.5, spriteShadows: true, viewDist: 56, detailDist: 30, shadowHalf: 16, fireflies: 70, motes: 60 },
-  high: { post: true, bloom: true, tilt: true, msaa: 4, shadowSize: 2048, shadowRadius: 4, grass: 56000, grassWin: 38, flowers: 3600, rain: 1600, maxPixelRatio: 2, spriteShadows: true, viewDist: 68, detailDist: 38, shadowHalf: 18, fireflies: 120, motes: 100 },
+  low: { post: false, bloom: false, tilt: false, msaa: 0, foliageShadows: false, shadowSize: 1024, shadowRadius: 2, grass: 8000, grassWin: 26, flowers: 900, rain: 500, maxPixelRatio: 1, spriteShadows: false, viewDist: 46, detailDist: 22, shadowHalf: 13, fireflies: 30, motes: 30 },
+  mid: { post: true, bloom: true, tilt: false, msaa: 0, shadowSize: 2048, shadowRadius: 5, grass: 19000, grassWin: 32, flowers: 2000, rain: 1000, maxPixelRatio: 1.5, spriteShadows: true, viewDist: 56, detailDist: 30, shadowHalf: 16, fireflies: 70, motes: 60 },
+  high: { post: true, bloom: true, tilt: true, msaa: 4, shadowSize: 2048, shadowRadius: 6, grass: 34000, grassWin: 38, flowers: 3600, rain: 1600, maxPixelRatio: 2, spriteShadows: true, viewDist: 68, detailDist: 38, shadowHalf: 18, fireflies: 120, motes: 100 },
 });
 /** Tiers the automatic quality may use (low..high). */
 export const TIER_ORDER = Object.freeze(['low', 'mid', 'high']);
@@ -65,12 +65,16 @@ export const AUTO_QUALITY = Object.freeze({
   cooldownS: 3, // after a change, wait before judging again
 });
 
-/** Light and atmosphere of each phase of the clock (src/core/clock.js phases: dawn, day, dusk, night). Colours are sRGB hex. */
+/**
+ * Light and atmosphere of each phase of the clock (src/core/clock.js phases: dawn, day, dusk, night). Colours are sRGB hex.
+ * A soft picture: the sky fill (hemiI, with a light ground colour: the bounce of the lawn) is close to the sun (sunI), and a shadow only
+ * removes the share shadowI of the sun (never all of it), so shaded walls and lawns stay coloured instead of going near black.
+ */
 export const PHASE_LIGHT = Object.freeze({
-  dawn: { skyTop: '#8a9ad8', skyHor: '#f6c8b8', rainFog: '#b0a0b0', rainSky: '#9c94b0', mistFog: '#f0dcd8', stars: 0.25, cloud: '#f8d8d0', sun: '#ffc6a0', sunI: 2.4, sky: '#e4c4d0', ground: '#6c6584', hemiI: 1.5, fog: '#e8cfc8', fogD: 0.012, bloom: 0.35, lamp: 0.6, window: 0.6, exposure: 1.0, waterSky: '#f4d8cc', waterDeep: '#6c6584', grade: [1.02, 0.98, 1.0], sat: 0.95 },
-  day: { skyTop: '#5aa0e8', skyHor: '#cfe8f4', rainFog: '#94a2b4', rainSky: '#8e9cb2', mistFog: '#dfe6ea', stars: 0, cloud: '#ffffff', sun: '#fff1d6', sunI: 2.8, sky: '#a8d4f2', ground: '#56704a', hemiI: 1.35, fog: '#bfe0ee', fogD: 0.006, bloom: 0.18, lamp: 0.0, window: 0.0, exposure: 1.0, waterSky: '#bfe0ee', waterDeep: '#2c6a8c', grade: [1.0, 1.0, 0.98], sat: 1.08 },
-  dusk: { skyTop: '#5a4a9a', skyHor: '#ffa888', rainFog: '#b08494', rainSky: '#a0809e', mistFog: '#e8bcbc', stars: 0.12, cloud: '#ffc0a8', sun: '#ffb070', sunI: 3.6, sky: '#c890c0', ground: '#5a4070', hemiI: 1.85, fog: '#d88a98', fogD: 0.011, bloom: 0.55, lamp: 1.0, window: 1.0, exposure: 1.18, waterSky: '#f6ac8c', waterDeep: '#3d3784', grade: [1.05, 0.97, 0.98], sat: 1.05 },
-  night: { skyTop: '#141a44', skyHor: '#3a4288', rainFog: '#3a4282', rainSky: '#474e8e', mistFog: '#5a6098', stars: 1, cloud: '#565c98', sun: '#aebcff', sunI: 1.55, sky: '#7a86d0', ground: '#3c4280', hemiI: 2.2, fog: '#2a316e', fogD: 0.012, bloom: 0.8, lamp: 1.4, window: 1.35, exposure: 1.45, waterSky: '#5c64ae', waterDeep: '#18204e', grade: [0.96, 0.99, 1.06], sat: 0.95 },
+  dawn: { skyTop: '#8a9ad8', skyHor: '#f6c8b8', rainFog: '#b0a0b0', rainSky: '#9c94b0', mistFog: '#f0dcd8', stars: 0.25, cloud: '#f8d8d0', sun: '#ffc6a0', sunI: 2.2, shadowI: 0.7, sky: '#e4c4d0', ground: '#a08ea0', hemiI: 1.6, fog: '#e8cfc8', fogD: 0.012, bloom: 0.4, lamp: 0.6, window: 0.6, exposure: 0.92, waterSky: '#f4d8cc', waterDeep: '#7f789a', grade: [1.02, 0.98, 1.0], sat: 0.95 },
+  day: { skyTop: '#78b0ea', skyHor: '#d6eaf4', rainFog: '#94a2b4', rainSky: '#8e9cb2', mistFog: '#dfe6ea', stars: 0, cloud: '#ffffff', sun: '#fff1d6', sunI: 2.35, shadowI: 0.7, sky: '#bcd8ee', ground: '#a6b494', hemiI: 1.85, fog: '#d2e4e8', fogD: 0.008, bloom: 0.26, lamp: 0.0, window: 0.0, exposure: 1.0, waterSky: '#cbe4ee', waterDeep: '#4888a8', grade: [1.02, 1.0, 0.97], sat: 1.0 },
+  dusk: { skyTop: '#5a4a9a', skyHor: '#ffa888', rainFog: '#b08494', rainSky: '#a0809e', mistFog: '#e8bcbc', stars: 0.12, cloud: '#ffc0a8', sun: '#ffb070', sunI: 3.2, shadowI: 0.74, sky: '#c890c0', ground: '#8a6a90', hemiI: 1.9, fog: '#d88a98', fogD: 0.012, bloom: 0.55, lamp: 1.0, window: 1.0, exposure: 1.1, waterSky: '#f6ac8c', waterDeep: '#544c98', grade: [1.05, 0.97, 0.98], sat: 1.05 },
+  night: { skyTop: '#141a44', skyHor: '#3a4288', rainFog: '#3a4282', rainSky: '#474e8e', mistFog: '#5a6098', stars: 1, cloud: '#565c98', sun: '#aebcff', sunI: 1.3, shadowI: 0.62, sky: '#7a86d0', ground: '#4a528e', hemiI: 1.65, fog: '#2e3674', fogD: 0.012, bloom: 0.7, lamp: 1.4, window: 1.35, exposure: 1.06, waterSky: '#5c64ae', waterDeep: '#222c62', grade: [0.96, 0.99, 1.06], sat: 0.95 },
 });
 /**
  * What rain does to that light (scaled by the rain share of the weather mix). J8: the rain fog and sky keep the hue of the phase
@@ -88,7 +92,7 @@ export const CLOUD_LIGHT = Object.freeze({ sunMul: 0.55, hemiMul: 1.08, sat: 0.9
  * the moon takes over at night). maxElevDeg = height at the top of the arc; minElevDeg clamps the lowest light (shadows never infinite).
  */
 export const SUN_PATH = Object.freeze({
-  sun: { rise: -0.03, set: 0.6, maxElevDeg: 58, minElevDeg: 9, fade: 0.06, az0: 100, az1: -100 },
+  sun: { rise: -0.03, set: 0.6, maxElevDeg: 58, minElevDeg: 13, fade: 0.06, az0: 100, az1: -100 },
   moon: { rise: 0.6, set: 0.97, maxElevDeg: 50, minElevDeg: 14, fade: 0.08, az0: 80, az1: -80 },
 });
 
@@ -99,7 +103,7 @@ export const SUN_PATH = Object.freeze({
  *     a tree trunk and the ground under it become one blot on a typical laptop or phone screen (and the CSS vignette darkens the corners
  *     more); 14 keeps them a step above.
  *   - mean >= 50 at night (about 20 % grey): the ground, the path and the sprites stay readable while the picture stays clearly darker
- *     than dusk (mean ~95-120); rain / mist may lower nothing below the phase floor (the weather rows only ever ADD).
+ *     than dusk (mean ~115-150 at the start view; night ~85-110); rain / mist may lower nothing below the phase floor (the weather rows only ever ADD).
  *   - day / dawn / dusk: mean >= 70 and p5 >= 22: those states are meant to be bright; the floor only catches a regression.
  */
 export const LOOK_FLOOR = Object.freeze({

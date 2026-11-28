@@ -20,7 +20,8 @@ export function createLight(ctx, view, tiers) {
       Lt.last = L;
       sun.color.copy(linCol(L.sunColor));
       sun.intensity = L.sunI;
-      sun.shadow.radius = tiers.tier.shadowRadius * L.shadowSoft;
+      sun.shadow.radius = Math.min(10, tiers.tier.shadowRadius * L.shadowSoft); // beyond that the 5 taps of the filter show as a dither
+      sun.shadow.intensity = Math.max(0, Math.min(1, L.shadowI));
       hemi.color.copy(linCol(L.sky));
       hemi.groundColor.copy(linCol(L.ground));
       hemi.intensity = L.hemiI;
@@ -58,7 +59,7 @@ export function createLight(ctx, view, tiers) {
       U.uSunColor.value.copy(linCol(L.sunColor));
       U.uSunI.value = L.sunI / 2.5;
       U.uRain.value = L.rain;
-      U.uShadowK.value = Math.min(0.55, (L.sunI / 3) * 0.6 + 0.12);
+      U.uShadowK.value = Math.min(0.4, (L.sunI / 3) * 0.45 + 0.1); // the shadows on the water follow the lighter shadows on land
       U.uSkyMix.value = 0.55 + 0.35 * (1 - L.mist);
       // particles
       const night = L.phaseWeights.night + 0.7 * L.phaseWeights.dusk;

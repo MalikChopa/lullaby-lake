@@ -57,7 +57,7 @@ export const REPAIR = Object.freeze({
 
 /** Where the new things can be used (world positions are computed in app.js from the buildings; the notice board is a prop placed here). */
 export const POINTS = Object.freeze({
-  board: Object.freeze({ x: 27.8, z: 21.0, rot: 0.3, useDistance: 2.2 }), // the notice board (a sign post) on the plaza
+  board: Object.freeze({ x: 37.2, z: 4.4, rot: -0.4, useDistance: 2.2 }), // the notice board (a sign post) on the plaza: the same x, z, rot as its 'sign' in data/map.js PROPS
   cabinR: 1.1, // the cabin door: only near it (the walk starts a step away)
   workshopR: 2.4,
 });

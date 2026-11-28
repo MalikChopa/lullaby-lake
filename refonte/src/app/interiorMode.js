@@ -99,6 +99,7 @@ export function createInteriorMode(ctx, { view, tiers, input, hud, walk, rig, fi
     if (key !== cur.lookKey) {
       cur.lookKey = key;
       cur.room.setLook(PHASE_LOOK[W.phase] || 'jour', WEATHER_LOOK[W.weather] || 'soleil');
+      renderer.toneMappingExposure = cur.room.look.exposure; // outside, app/light.js writes it again at the first frame
       if (cur.post) cur.post.set({ bloom: cur.room.look.bloom, grade: cur.room.look.grade, sat: cur.room.look.sat });
       refreshFolk();
     }

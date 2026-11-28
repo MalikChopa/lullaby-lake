@@ -7,17 +7,18 @@ import { lin, pixelTexture } from './geo.js';
 import { groundDetail, cobbles } from '../art/textures.js';
 import { patchMaterial } from './shading.js';
 
-const GRASS = [lin('#6fb04f'), lin('#5fa24a'), lin('#82bc58'), lin('#79ad46')];
-const FOREST = lin('#3f6a3a');
-const DIRT = lin('#a27a52');
-const DIRT_D = lin('#82603f');
-const SAND = lin('#d4bc90');
-const WET_SAND = lin('#9c8a66'); // J9-B: the wet band at the water's edge
+// a soft, light, slightly warm palette: neighbours differ by hue more than by darkness (lawn / forest floor / path / cliff)
+const GRASS = [lin('#8cc070'), lin('#80b868'), lin('#9aca7c'), lin('#94c270')];
+const FOREST = lin('#689662');
+const DIRT = lin('#c09c74');
+const DIRT_D = lin('#ac8a64');
+const SAND = lin('#e2cea6');
+const WET_SAND = lin('#b8a682'); // J9-B: the wet band at the water's edge
 const BED = lin('#5a6a58');
 const DEEP = lin('#2a3848');
-const ROCK = lin('#8a8290');
-const ROCK_D = lin('#6a6070');
-const COBBLE = lin('#b8aa9a');
+const ROCK = lin('#aaa2a6');
+const ROCK_D = lin('#928a92');
+const COBBLE = lin('#cfc3b2');
 
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hash = (x, z) => {
@@ -30,9 +31,9 @@ function colourAt(F, k, x, z, slope) {
   const d = F.land[k];
   const n = 0.5 + 0.5 * Math.sin(x * 0.45 + Math.sin(z * 0.3) * 2) * Math.cos(z * 0.38 - x * 0.12);
   const q = Math.floor(n * 3.99);
-  let c = mix(GRASS[q], GRASS[(q + 1) % 4], 0.35 + 0.3 * hash(Math.floor(x * 2), Math.floor(z * 2)));
-  c = mix(c, FOREST, F.shade[k] * 0.55);
-  if (F.dirt[k] > 0) c = mix(c, hash(Math.floor(x * 4), Math.floor(z * 4)) > 0.8 ? DIRT_D : DIRT, F.dirt[k]);
+  let c = mix(GRASS[q], GRASS[(q + 1) % 4], 0.42 + 0.16 * hash(Math.floor(x / 1.5), Math.floor(z / 1.5)));
+  c = mix(c, FOREST, F.shade[k] * 0.45);
+  if (F.dirt[k] > 0) c = mix(c, hash(Math.floor(x * 4), Math.floor(z * 4)) > 0.88 ? DIRT_D : DIRT, F.dirt[k]);
   if (F.cobble[k] > 0) c = mix(c, COBBLE, F.cobble[k]);
   if (d < 0.9) c = mix(c, SAND, Math.min(1, (0.9 - d) / 0.6));
   if (d < 0.38 && y >= -0.02) c = mix(c, WET_SAND, Math.min(1, (0.38 - d) / 0.22) * (0.75 + 0.25 * hash(Math.floor(x * 3), Math.floor(z * 3))));

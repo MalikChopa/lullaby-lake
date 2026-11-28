@@ -13,11 +13,11 @@
 // - activate: deletes the OLD caches of THIS game only (names starting with "lullaby-hd2d-"). The 2D game's caches ("lullaby-lake-...") are
 //   never touched, and the 2D game's worker never touches these ("lullaby-hd2d-..." does not start with "lullaby-lake-").
 //   No skipWaiting, no claim: a new version starts at the NEXT launch, never in the middle of a game.
-// FILES, MUSIC and VERSION are written by `node tools/site-files.mjs --refonte --write` (npm run sw:refonte); tests/refonte-offline.test.js fails
-// if they are stale. Nothing is ever sent anywhere and no other site is contacted.
+// VERSION is written by `node tools/sw-version.mjs --write` (run it last, after any change to a file of the game); FILES and MUSIC are edited by
+// hand when a file is added or removed, and checked by the same tool. Nothing is ever sent anywhere and no other site is contacted.
 
-const VERSION = '9017850960e4';
-// BEGIN FILES (written by tools/site-files.mjs --refonte --write; tests/refonte-offline.test.js checks it)
+const VERSION = '57266e6bc796';
+// BEGIN FILES (checked by tools/sw-version.mjs)
 const FILES = [
   './',
   './assets/models/axe.glb',

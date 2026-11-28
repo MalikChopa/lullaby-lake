@@ -126,11 +126,11 @@ export function buildWater(fieldTex, piles, deckShadows) {
         R.y = abs( R.y );
         vec3 skyR = skyColor( normalize( R ), 1.0 );
         vec3 refl = mix( uSky, skyR, uSkyMix );
-        vec3 col = mix( uDeep, refl, 0.18 + 0.75 * fres );
+        vec3 col = mix( uDeep, refl, 0.28 + 0.64 * fres ); // a lighter, more sky-coloured lake
         float shallow = 1.0 - smoothstep( 0.0, 0.75, depth );
         col = mix( col, mix( vec3( 0.55, 0.52, 0.38 ), uSky, 0.45 ), shallow * 0.55 );
-        float crest = smoothstep( 0.035, 0.07, g.x * 0.7 + g.y * 0.7 );
-        col += uSky * crest * 0.12;
+        float crest = smoothstep( 0.03, 0.09, g.x * 0.7 + g.y * 0.7 );
+        col += uSky * crest * 0.08;
         // shadows of the decks and the boat: the point is in shadow if, going toward the sun up to the deck height, it is under the deck
         float shade = 0.0;
         vec2 toSun = uSunDir.xz / max( uSunDir.y, 0.15 );
@@ -153,8 +153,8 @@ export function buildWater(fieldTex, piles, deckShadows) {
         // sun / moon glitter: sparse twinkling pixels
         vec3 Rs = reflect( - uSunDir, n );
         float spec = pow( max( dot( Rs, V ), 0.0 ), 200.0 );
-        float tw = step( 0.88, hash12( floor( p * 8.0 ) + floor( uTime * 2.5 * uWave ) * 17.0 ) );
-        col += uSunColor * ( step( 0.3, spec ) * tw * 0.9 + spec * 0.12 ) * uSunI * ( 1.0 - shade );
+        float tw = step( 0.92, hash12( floor( p * 8.0 ) + floor( uTime * 1.6 * uWave ) * 17.0 ) ); // fewer, slower sparkles
+        col += uSunColor * ( step( 0.3, spec ) * tw * 0.6 + spec * 0.12 ) * uSunI * ( 1.0 - shade );
         // lamps: a wobbling column toward the camera (horizontal direction from the lamp to the camera) + a pool
         vec2 toCam = normalize( cameraPosition.xz - p + vec2( 1e-4 ) );
         for ( int i = 0; i < ${MAX_LAMPS}; i ++ ) {
@@ -178,8 +178,9 @@ export function buildWater(fieldTex, piles, deckShadows) {
           float dp = length( q );
           foam += 1.0 - smoothstep( 0.13, 0.2 + 0.03 * sin( uTime * 2.0 + float( i ) ), dp );
         }
-        foam = clamp( foam + ring, 0.0, 1.0 );
-        col = mix( col, vec3( 0.95, 0.95, 0.92 ) * ( 0.35 + 0.65 * max( uSky.r, max( uSky.g, uSky.b ) ) ), foam * 0.8 );
+        // the shore foam stays soft; the rings (cast, bite, fish, rain) keep their own share, stronger on a bright lake: they are cues
+        float fk = 0.35 + 0.65 * max( uSky.r, max( uSky.g, uSky.b ) );
+        col = mix( col, vec3( 1.0, 0.97, 0.92 ) * fk, max( clamp( foam, 0.0, 1.0 ) * 0.7, min( ring * fk * 1.4, 1.0 ) ) );
         gl_FragColor = vec4( col, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

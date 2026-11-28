@@ -3,7 +3,7 @@
 // The J7 names are kept (shoreZ, shoreDist, heightAt, isWater, pathAmount, onPier) and still describe the J7 zone exactly.
 
 import { WATER_Y } from '../data/params.js';
-import { LAKE, BOUNDARY, DECKS, PATHS, AREAS } from '../data/map.js';
+import { LAKE, BOUNDARY, DECKS, PATHS, AREAS, BUILDINGS } from '../data/map.js';
 
 export const smooth01 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
@@ -92,16 +92,55 @@ function landHeight(x, z, d) {
   return h;
 }
 
-/** Ground height at (x, z): beach and lake bed, shallows in the reed bay, hills, flat plaza, cliffs and ridges outside the boundary. */
+/**
+ * Levelled ground under the buildings of the village: each one stands on a flat pad at the height of the ground in the middle of its
+ * front wall (where its door step is), blended back into the slope around it. Without it a house on a slope floats on one side and is
+ * buried on the other. The cabin keeps the exact J7 ground.
+ */
+const PAD_MARGIN = 0.6; // flat this far round the walls (metres)
+const PAD_BLEND = 2.4; // then back to the natural ground over this distance
+const PADS = BUILDINGS.filter((b) => b.type !== 'cabin').map((b) => {
+  const c = Math.cos(b.rot);
+  const s = Math.sin(b.rot);
+  return { x: b.x, z: b.z, hw: b.w / 2, hd: b.d / 2, c, s, R: Math.hypot(b.w / 2, b.d / 2) + PAD_MARGIN + PAD_BLEND, fx: b.x + (s * b.d) / 2, fz: b.z + (c * b.d) / 2, h: null };
+});
+
+function levelled(x, z, h, d) {
+  const dry = smooth01(d); // no pad within a metre of the water line: the beach keeps its shape
+  if (dry <= 0) return h;
+  for (const p of PADS) {
+    const dx = x - p.x;
+    const dz = z - p.z;
+    if (Math.abs(dx) > p.R || Math.abs(dz) > p.R) continue;
+    const lx = Math.abs(dx * p.c - dz * p.s) - p.hw;
+    const lz = Math.abs(dx * p.s + dz * p.c) - p.hd;
+    const k = smooth01((PAD_MARGIN + PAD_BLEND - Math.hypot(Math.max(lx, 0), Math.max(lz, 0))) / PAD_BLEND);
+    if (k <= 0) continue;
+    if (p.h === null) p.h = naturalHeight(p.fx, p.fz, landDist(p.fx, p.fz));
+    h += (p.h - h) * k * dry;
+  }
+  return h;
+}
+
+/** Ground height at (x, z): beach and lake bed, shallows in the reed bay, hills, flat plaza, level pads under the buildings, cliffs and ridges outside the boundary. */
 export function heightAt(x, z) {
   const d = landDist(x, z);
+  return d >= 0 ? levelled(x, z, naturalHeight(x, z, d), d) : naturalHeight(x, z, d);
+}
+
+/** The ground before the pads of the buildings (d = landDist(x, z)). */
+function naturalHeight(x, z, d) {
   if (d >= 0) {
     let h = landHeight(x, z, d);
     const I = LAKE.islet;
     const di = I.r - Math.hypot(x - I.x, z - I.z);
     if (di > 0) h += I.top * smooth01(di / 2.5);
     if (PLAZA) {
-      const k = smooth01((PLAZA.r + 1.5 - Math.hypot(x - PLAZA.x, z - PLAZA.z)) / 2);
+      // the flat disc blends back into the slope over 2 m, and over up to 4.5 m on the uphill (south) side: the street climbs out gently
+      const pd = Math.hypot(x - PLAZA.x, z - PLAZA.z);
+      const up = pd > 0 ? Math.max(0, (z - PLAZA.z) / pd) : 0;
+      const bw = 2 + 2.5 * up * up;
+      const k = smooth01((PLAZA.r + bw - 0.5 - pd) / bw);
       if (k > 0) {
         if (plazaH === null) plazaH = landHeight(PLAZA.x, PLAZA.z, landDist(PLAZA.x, PLAZA.z));
         h += (plazaH - h) * k;
